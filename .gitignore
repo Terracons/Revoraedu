@@ -1,0 +1,7 @@
+.revora/
+.env*
+node_modules/
+.next/
+.vercel/
+*.log
+*.sqlite*

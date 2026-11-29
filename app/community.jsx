@@ -1,0 +1,12 @@
+"use client";
+import {useState,useEffect} from "react";
+export function Theme(){const [dark,set]=useState(false);useEffect(()=>set(localStorage.getItem("revora-theme")==="dark"),[]);useEffect(()=>{document.documentElement.classList.toggle("night",dark)},[dark]);return <button onClick={()=>{set(!dark);localStorage.setItem("revora-theme",dark?"light":"dark")}}>{dark?"Light theme":"Dark theme"}</button>}
+export function Community({screen,social,run,busy}){
+ const [reply,setReply]=useState(null),[body,edit]=useState("");
+ const {daily,members,posts,leaders,friends,me}=social;
+ if(screen==="Daily challenge")return <section className="paper"><small>{daily.streak} DAY STREAK</small><p><a href={"https://wa.me/?text="+encodeURIComponent("Try the Revora daily challenge: "+location.origin+"/#daily")} target="_blank" rel="noreferrer">Share daily challenge</a></p><h2>{daily.text}</h2>{daily.options.map((o,i)=><button key={i} className="row" disabled={busy||daily.key!==undefined} onClick={()=>run("daily",{answer:i})}>{o}</button>)}{daily.key!==undefined&&<p>{daily.answer===daily.key?"Correct!":"Correct answer: "+daily.options[daily.key]} {daily.why}</p>}</section>;
+ if(screen==="Leaderboard")return <section className="paper"><h2>Daily challenges · last seven days</h2>{leaders.length?leaders.map((l,i)=><div className="row" key={i}>{i+1}. {l.name}<b>{l.score} points</b></div>):"Complete today's challenge to join the leaderboard."}</section>;
+ return <><form className="paper" onSubmit={e=>{e.preventDefault();run("post",{body,reply},()=>{edit("");setReply(null)})}}><label>{reply?"Replying to #"+reply:"Message your class"}<textarea required maxLength={500} value={body} onChange={e=>edit(e.target.value)}/></label><button disabled={busy}>Send</button><button type="button" onClick={()=>edit(v=>(v+" 👍").slice(0,500))}>👍</button></form>{posts.map(p=><section className="paper" key={p.id}><small>{members.find(m=>m.id===p.uid)?.name||"Student"} · #{p.id} {p.reply&&" · reply to #"+p.reply}</small><p>{p.body}</p><button onClick={()=>setReply(p.id)}>Reply</button></section>)}<h2>Classmates</h2>{members.filter(m=>m.id!==me).map(m=>{const f=friends.find(f=>f.sender===m.id||f.recipient===m.id);return <button key={m.id} className="row" disabled={busy||f?.status==="accepted"||f?.sender===me} onClick={()=>run("friend",{id:m.id})}>{m.name} · {f?.status==="accepted"?"Friends":f?.sender===me?"Requested":f?"Accept request":"Add friend"}</button>})}</>
+}
+
+
